@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8">
-<title>Расчёт трубы отопления</title>
+<title>Калькуляторы отопления</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -18,15 +18,18 @@ h2{font-size:22px;line-height:1.2;margin:0}p{margin:0}
 </style></head><body>
 <style>
 header{background:var(--hot);color:#fff}
-h1{font-size:clamp(30px,5vw,42px);line-height:1.05;font-weight:800;margin:0 0 16px}
-#mat{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+h1{font-size:clamp(30px,5vw,42px);line-height:1.05;font-weight:800;margin:0}
+#tabs{display:flex;gap:6px;margin:0 0 18px;border-bottom:1.5px solid #ffffff70}
+#tabs button{min-height:46px;padding:0 clamp(10px,3vw,18px);border:0;border-bottom:4px solid transparent;margin-bottom:-1.5px;background:none;color:#fff;font-weight:500;font-size:17px;cursor:pointer}
+#tabs button[aria-selected=true]{border-color:#fff;font-weight:800}
+#mat{margin-top:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
 #mat button{min-height:48px;padding:6px 10px;border:1.5px solid #ffffff90;border-radius:8px;background:none;color:#fff;font-weight:500;cursor:pointer;line-height:1.2}
 #mat button[aria-pressed=true]{background:#fff;color:#8f2110;border-color:#fff;font-weight:700}
 header :focus-visible{outline-color:#fff}
 </style>
-<header class="band"><h1>Расчёт трубы отопления</h1><div id="mat" role="group" aria-label="Вид трубы"></div></header>
+<header class="band"><div id="tabs" role="tablist" aria-label="Калькулятор"><button type="button" role="tab" id="b0" aria-controls="v0">Трубы</button><button type="button" role="tab" id="b1" aria-controls="v1">Снеготаяние</button></div><h1 id="h">Расчёт трубы отопления</h1><div id="mat" role="group" aria-label="Вид трубы"></div></header>
 <style>
-#top{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:24px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:24px}
 form{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-content:start}
 label,fieldset{display:block;font-size:14px;font-weight:500}
 .w{grid-column:1/-1}
@@ -37,25 +40,25 @@ fieldset{border:0;margin:0;padding:0}legend{padding:0;margin-bottom:4px}
 fieldset div{display:flex;flex-wrap:wrap;gap:0 18px}
 fieldset label{display:flex;align-items:center;gap:8px;min-height:44px;font-size:15px;cursor:pointer}
 input[type=radio]{width:20px;height:20px;accent-color:var(--hot)}
-#res{border-radius:12px;padding:20px;background:var(--g);color:var(--on);display:grid;gap:14px;align-content:space-between}
-#res.y{background:var(--y)}#res.r{background:var(--r)}
+.res{border-radius:12px;padding:20px;background:var(--g);color:var(--on);display:grid;gap:14px;align-content:space-between}
+.res.y{background:var(--y)}.res.r{background:var(--r)}
 .hd{display:grid;grid-template-columns:1fr 110px;gap:12px;align-items:center}
-#ver{font-size:18px;font-weight:700;line-height:1.25}
-#tot{font-size:clamp(40px,8vw,56px);font-weight:800;line-height:1.05;margin-top:8px}
+.ver{font-size:18px;font-weight:700;line-height:1.25}
+.tot{font-size:clamp(40px,8vw,56px);font-weight:800;line-height:1.05;margin-top:8px}
 dl{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0;border-top:1.5px solid #1c141440;padding-top:12px}
 dt{font-size:13px}dd{margin:0;font-weight:700;font-size:20px;line-height:1.2}dd span{font-size:13px;font-weight:400;display:block}
 #warn{font-weight:500}#warn:empty{display:none}
-#res button{min-height:44px;border:1.5px solid var(--on);border-radius:8px;background:none;font-weight:700;cursor:pointer;padding:0 14px}
+.res button{min-height:44px;border:1.5px solid var(--on);border-radius:8px;background:none;font-weight:700;cursor:pointer;padding:0 14px}
 #loc{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 14px;border:1.5px solid var(--line);border-radius:8px;background:var(--field);text-align:left;font-size:15px;font-weight:700;line-height:1.25;cursor:pointer}
 #loc i{flex:none;width:46px;height:26px;border-radius:13px;background:var(--dim);position:relative;transition:background .15s}
 #loc i::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}
 #loc[aria-pressed=true]{border-color:#1d8a4b}#loc[aria-pressed=true] i{background:#1d8a4b}#loc[aria-pressed=true] i::after{left:23px}
 #loc small{display:block}
-#copy{min-width:204px}
-.act{display:flex;flex-wrap:wrap;gap:8px}#res :focus-visible{outline-color:#1c1412}
-#res #pick{background:var(--on);color:#fff}
+#copy,#sy{min-width:204px}
+.act{display:flex;flex-wrap:wrap;gap:8px}.res :focus-visible{outline-color:#1c1412}
+.res #pick{background:var(--on);color:#fff}
 </style>
-<main><section class="band" id="top">
+<main><div id="v0" role="tabpanel" aria-labelledby="b0"><section class="band two">
 <form id="f" onsubmit="return false">
 <label class="w" for="q">Мощность, Вт<input id="q" inputmode="decimal" autocomplete="off"></label>
 <label for="t1">Подача Т1, °C<input id="t1" inputmode="decimal" autocomplete="off"></label>
@@ -68,7 +71,7 @@ dt{font-size:13px}dd{margin:0;font-weight:700;font-size:20px;line-height:1.2}dd 
 <label for="n1"><input type="radio" name="n" id="n1" value="200">внутренней, до 200 Па/м</label>
 <label for="n2"><input type="radio" name="n" id="n2" value="400">наружной, до 400 Па/м</label></div></fieldset>
 </form>
-<div id="res"><div class="hd"><div aria-live="polite"><p id="ver"></p><p id="tot"></p><p id="sub"></p></div><svg id="ring" viewBox="0 0 110 110" aria-hidden="true"></svg></div>
+<div class="res" id="res"><div class="hd"><div aria-live="polite"><p class="ver" id="ver"></p><p class="tot" id="tot"></p><p id="sub"></p></div><svg id="ring" viewBox="0 0 110 110" aria-hidden="true"></svg></div>
 <dl><div><dt>Скорость</dt><dd id="o1"></dd></div><div><dt>Потери</dt><dd id="o2"></dd></div><div><dt>Расход</dt><dd id="o3"></dd></div></dl>
 <p id="warn"></p><div class="act"><button id="pick" type="button"></button><button id="copy" type="button">Скопировать расчёт</button></div></div>
 </section>
@@ -91,7 +94,41 @@ details{margin-top:22px}summary{min-height:44px;display:flex;align-items:center;
 <section class="band" id="all"><h2>Все диаметры при этой мощности</h2><p><small>Полоса показывает потери в Па/м, риски стоят на 200 и 400. Нажмите на строку, чтобы выбрать диаметр.</small></p><div id="rows"></div>
 <details id="det"><summary>Ход расчёта</summary><table id="steps"></table>
 <p id="note">Формулы те же, что в исходной таблице. Плотность воды 977 кг/м³ и вязкость 0,411·10⁻⁶ м²/с постоянны: это вода около 70 °C. При более холодном теплоносителе (тёплый пол, антифриз) настоящие потери выше.</p></details>
-</section></main>
+</section></div>
+<style>
+.res.n{background:var(--field);color:var(--ink);border:1.5px solid var(--line)}.res.n dl{border-color:var(--line)}
+.res.n button{border-color:var(--ink)}.res.n :focus-visible{outline-color:var(--cold)}
+#v1 .tot{font-size:clamp(34px,6.4vw,50px)}#sr{font-size:22px;font-weight:700;margin-top:4px}
+#art{width:100%;height:auto;display:block;border-radius:8px}
+#sm{font-size:18px}
+.gl{opacity:.25;animation:gl 2.4s ease-in-out infinite}.wv{opacity:.7;animation:wv 2.4s linear infinite}
+@keyframes gl{50%{opacity:.6}}@keyframes wv{0%{opacity:0;transform:translateY(8px)}30%{opacity:.95}100%{opacity:0;transform:translateY(-30px)}}
+#sp{margin-top:14px;padding-top:16px;border-top:1px solid var(--line);font-size:15px;color:var(--dim);max-width:80ch}
+#modes{margin-top:14px}
+.md{display:grid;grid-template-columns:210px 1fr 150px 170px;gap:4px 16px;align-items:center;width:100%;min-height:64px;padding:8px;border:0;border-top:1px solid var(--line);background:none;text-align:left;cursor:pointer}
+.md[aria-pressed=true]{background:var(--field);box-shadow:inset 0 0 0 2px var(--ink);border-radius:8px}
+.md small{display:block}.md .t{position:relative;height:24px;border-radius:4px;background:color-mix(in srgb,var(--dim) 16%,transparent)}
+.md .t i{position:absolute;inset-block:0;border-radius:4px;background:#5b95e6}.md[aria-pressed=true] .t i{background:var(--hot)}
+.md .num{white-space:nowrap}.md .c{color:var(--dim);font-weight:500;white-space:nowrap}
+@media(max-width:700px){.md{grid-template-columns:1fr auto}.md .t{grid-column:1/-1;grid-row:3;height:14px}.md .nm{grid-row:1/3}.md .c{font-size:15px}}
+</style>
+<div id="v1" role="tabpanel" aria-labelledby="b1"><section class="band two">
+<form id="fs" onsubmit="return false">
+<label for="sa">Площадь, м²<input id="sa" inputmode="decimal" autocomplete="off"></label>
+<label for="sw">Мощность, Вт/м²<input id="sw" inputmode="decimal" autocomplete="off"></label>
+<label class="w" for="sm">Режим работы<select id="sm"></select></label>
+<label for="se">КПД котла, %<input id="se" inputmode="decimal" autocomplete="off"></label>
+<label for="sl">Потери системы, %<input id="sl" inputmode="decimal" autocomplete="off"></label>
+<label class="w" for="sc">Теплота сгорания газа, кВт·ч/м³<input id="sc" inputmode="decimal" autocomplete="off"></label>
+<label class="w" for="p1">Тариф на газ, ₽/м³<input id="p1" inputmode="decimal" autocomplete="off"></label>
+</form>
+<div class="res n"><div aria-live="polite"><p class="ver" id="sv"></p><p class="tot" id="so"></p><p id="sr"></p></div>
+<svg id="art" viewBox="0 0 360 112" aria-hidden="true"><rect width="360" height="112" fill="#241a17"/><path d="M0 34H360V58H0z" fill="#4a3d38"/><path d="M60 34V58M120 34V58M180 34V58M240 34V58M300 34V58" stroke="#241a17" stroke-width="3"/><path d="M170 36.500H360" stroke="#8fb8f5" stroke-width="5"/><path d="M0 34V14C20 6 38 12 58 9S96 14 112 12s26 4 36 8 12 3 20 8 14 2 18 6z" fill="#eef4fd"/><path d="M0 34V24C40 20 100 26 186 34z" fill="#c4d6f2"/><path d="M0 58H360V68H0z" fill="#6b5a52"/><g class="gl" fill="#ff5a36"><circle cx="30" cy="90" r="17"/><circle cx="90" cy="90" r="17"/><circle cx="150" cy="90" r="17"/><circle cx="210" cy="90" r="17"/><circle cx="270" cy="90" r="17"/><circle cx="330" cy="90" r="17"/></g><g fill="none" stroke="#ff5a36" stroke-width="7"><circle cx="30" cy="90" r="9"/><circle cx="90" cy="90" r="9"/><circle cx="150" cy="90" r="9"/><circle cx="210" cy="90" r="9"/><circle cx="270" cy="90" r="9"/><circle cx="330" cy="90" r="9"/></g><g fill="none" stroke="#ffb27a" stroke-width="3" stroke-linecap="round"><path class="wv" style="animation-delay:-0.00s" d="M22 80q-5-5 0-10t0-10"/><path class="wv" style="animation-delay:-0.80s" d="M30 80q-5-5 0-10t0-10"/><path class="wv" style="animation-delay:-1.60s" d="M38 80q-5-5 0-10t0-10"/><path class="wv" style="animation-delay:-0.37s" d="M82 80q-5-5 0-10t0-10"/><path class="wv" style="animation-delay:-1.17s" d="M90 80q-5-5 0-10t0-10"/><path class="wv" style="animation-delay:-1.97s" d="M98 80q-5-5 0-10t0-10"/><path class="wv" style="animation-delay:-0.74s" d="M142 80q-5-5 0-10t0-10"/><path class="wv" style="animation-delay:-1.54s" d="M150 80q-5-5 0-10t0-10"/><path class="wv" style="animation-delay:-2.34s" d="M158 80q-5-5 0-10t0-10"/><path class="wv" style="animation-delay:-1.11s" d="M202 80q-5-5 0-10t0-10"/><path class="wv" style="animation-delay:-1.91s" d="M210 80q-5-5 0-10t0-10"/><path class="wv" style="animation-delay:-2.71s" d="M218 80q-5-5 0-10t0-10"/><path class="wv" style="animation-delay:-1.48s" d="M262 80q-5-5 0-10t0-10"/><path class="wv" style="animation-delay:-2.28s" d="M270 80q-5-5 0-10t0-10"/><path class="wv" style="animation-delay:-3.08s" d="M278 80q-5-5 0-10t0-10"/><path class="wv" style="animation-delay:-1.85s" d="M322 80q-5-5 0-10t0-10"/><path class="wv" style="animation-delay:-2.65s" d="M330 80q-5-5 0-10t0-10"/><path class="wv" style="animation-delay:-3.45s" d="M338 80q-5-5 0-10t0-10"/></g></svg>
+<dl><div><dt>Мощность</dt><dd id="s1"></dd></div><div><dt>Полный расход</dt><dd id="s2"></dd></div><div><dt>Работа</dt><dd id="s3"></dd></div></dl>
+<div class="act"><button id="sy" type="button">Скопировать расчёт</button></div></div>
+</section>
+<section class="band" id="sall" style="border-top:1px solid var(--line)"><h2>Сколько газа уйдёт в каждом режиме</h2><p><small>Полоса показывает разброс расхода за зиму. Нажмите на строку, чтобы выбрать режим.</small></p><div id="modes"></div>
+<details><summary>Как считается</summary><p style="max-width:68ch;font-size:15px" id="sn"></p></details><p id="sp">Расчёты системы снеготаяния выполнены по усреднённым данным, в качестве исходного параметра принята среднесуточная интенсивность выпадения снежных осадков.</p></section></div></main>
 <style>
 body{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}html{scroll-padding-bottom:120px}
 #cta{position:fixed;inset:auto 0 0;z-index:5;background:var(--bg);border-top:1px solid var(--line);padding:10px max(16px,calc((100vw - 1100px)/2)) calc(8px + env(safe-area-inset-bottom,0px))}
@@ -139,11 +176,11 @@ function draw(){
   $('loc').setAttribute('aria-pressed',!!S.loc);
   $('ring').innerHTML=ring(S.d,W[S.d],104/S.d);
   $('all').hidden=!!e;$('copy').hidden=!!e;
-  if(e){$('res').className='y';$('ver').textContent=e;for(const i of['tot','sub','warn'])$(i).textContent='';for(const i of['o1','o2','o3'])$(i).textContent='–';$('pick').hidden=true;return}
+  if(e){$('res').className='res y';$('ver').textContent=e;for(const i of['tot','sub','warn'])$(i).textContent='';for(const i of['o1','o2','o3'])$(i).textContent='–';$('pick').hidden=true;return}
   const R=L.map(d=>({d,s:W[d],...calc(...a,d,W[d])})),c=R.find(r=>r.d===S.d);
   const H=c.H*(S.loc?1.3:1);
   best=R.find(r=>r.J<=S.n);
-  $('res').className=cls(c.J);
+  $('res').className='res '+cls(c.J);
   $('ver').textContent={g:'Подходит для внутренних сетей',y:'Подходит только для наружных сетей',r:'Слишком высокие потери давления'}[cls(c.J)];
   $('tot').textContent=f(H,2);
   $('sub').textContent=`м вод. ст. на ${nm(S.len.trim())} м, или ${f(H*9.806,1)} кПа`+(S.loc?`. Из них ${f(H-c.H,2)} м на местные сопротивления`:'');
@@ -169,6 +206,39 @@ $('rows').addEventListener('click',e=>{const b=e.target.closest('button');if(b){
 $('pick').addEventListener('click',()=>best&&upd({d:best.d}));
 $('copy').addEventListener('click',async()=>{let t='Скопировано';try{await navigator.clipboard.writeText(txt)}catch{t='Не удалось скопировать'}$('copy').textContent=t;setTimeout(()=>$('copy').textContent='Скопировать расчёт',1800)});
 start();
+
+// ---------- снеготаяние ----------
+// эквивалентные часы работы на полной мощности за зиму; дежурный режим: 4000–7000 м³ на 100 м² при 300 Вт/м²
+const MD=[['Экономичный режим',250,350],['Автоматический режим',400,550],['Дежурный режим',4000/3.7517,7000/3.7517,1]];
+let K={v:0,sa:'100',sw:'300',sm:1,se:'92',sl:'7',sc:'9,3',p1:'9,69',t:1};
+const T=['sa','sw','se','sl','sc','p1'],H1=['Расчёт трубы отопления','Снеготаяние: расход газа'];
+const rg=x=>x>=500?Math.round(x/10)*10:Math.round(x),rm=x=>x>=1000?Math.round(x/100)*100:Math.round(x/10)*10;
+const span=(a,b)=>a===b?f(a):f(a)+'–'+f(b);
+$('sm').innerHTML=MD.map((m,i)=>`<option value="${i}">${m[0]}</option>`).join('');
+let sx='';
+function snow(){
+  const [A,w,e,l,c,p1]=['sa','sw','se','sl','sc','p1'].map(k=>num(K[k]));
+  const er=!(A>0)?'Введите площадь больше нуля':!(w>0)?'Введите мощность на 1 м²':!(e>0&&e<=110)?'КПД котла должен быть от 1 до 110 %':!(l>=0&&l<100)?'Потери должны быть от 0 до 99 %':!(c>0)?'Введите теплоту сгорания газа':!(p1>=0)?'Введите тариф на газ':'';
+  $('sm').value=K.sm;$('sall').hidden=$('sy').hidden=!!er;
+  if(er){$('sv').textContent=er;$('so').textContent=$('sr').textContent='';for(const i of['s1','s2','s3'])$(i).textContent='–';return}
+  const g=W=>A*W/1000/(c*e/100)*(1+l/100),G=g(w);
+  const R=MD.map(m=>{const x=m[3]?g(300):G,a=rg(x*m[1]),b=rg(x*m[2]);return{n:m[0],h:m[3]?'всю зиму':`${m[1]}–${m[2]} экв. часов`,a,b,ra:rm(a*p1),rb:rm(b*p1)}}),s=R[K.sm],mx=Math.max(...R.map(r=>r.b));
+  $('sv').textContent='Газа за зиму';$('so').textContent=span(s.a,s.b)+' м³';$('sr').textContent=span(s.ra,s.rb)+' ₽';
+  $('s1').innerHTML=f(A*w/1000,1).replace(/,0$/,'')+'<span>кВт</span>';$('s2').innerHTML=f(G,2)+'<span>м³/ч</span>';$('s3').innerHTML=K.sm===2?'всю зиму':`${MD[K.sm][1]}–${MD[K.sm][2]}<span>экв. часов</span>`;
+  $('modes').innerHTML=R.map((r,i)=>`<button type="button" class="md" id="md${i}" data-i="${i}" aria-pressed="${i===K.sm}"><span class="nm"><b>${r.n}</b><small>${r.h}</small></span><span class="t"><i style="left:${r.a/mx*100}%;width:${Math.max(1,(r.b-r.a)/mx*100)}%"></i></span><b class="num">${span(r.a,r.b)} м³</b><span class="num c">${span(r.ra,r.rb)} ₽</span></button>`).join('');
+  $('sn').textContent=`Мощность: ${nm(A)} м² × ${nm(w)} Вт/м² = ${f(A*w/1000,2)} кВт. Расход на полной мощности: ${f(A*w/1000,2)} / (${nm(c)} × ${nm(+(e/100).toFixed(4))}) × ${nm(+(1+l/100).toFixed(4))} = ${f(G,2)} м³/ч. За зиму: этот расход × эквивалентные часы, то есть часы работы на полной мощности. На них влияют прогрев бетона, ветер и досушка. Дежурный режим считается от площади: 40–70 м³ газа на 1 м² за зиму при КПД 92 % и потерях 7 %, введённая мощность на него не влияет. Это оценка: электричество для насоса не учтено.`;
+  sx=`Снеготаяние, ${nm(A)} м² × ${nm(w)} Вт/м²\nМощность ${f(A*w/1000,1)} кВт, полный расход ${f(G,2)} м³/ч\nРежим: ${s.n}, ${s.h}\nГаза за зиму ${span(s.a,s.b)} м³\nСтоимость ${span(s.ra,s.rb)} ₽ при тарифе ${nm(p1)} ₽/м³`;
+}
+function view(){for(let i=0;i<2;i++){$('v'+i).hidden=i!==K.v;$('b'+i).setAttribute('aria-selected',i===K.v);$('b'+i).tabIndex=i===K.v?0:-1}$('mat').hidden=K.v!==0;$('h').textContent=H1[K.v]}
+function kup(o){Object.assign(K,o);try{localStorage.setItem('sneg',JSON.stringify(K))}catch{}const id=document.activeElement?.id;view();snow();if(id&&document.activeElement?.id!==id)$(id)?.focus({preventScroll:true})}
+function kstart(d){try{d=d||JSON.parse(localStorage.getItem('sneg'))}catch{}if(d&&!d.t)d={...d,t:1,p1:d.p1==='7,94'?'9,69':d.p1};if(d&&d.p2!==undefined){d={...d,sm:[0,1,1,2][d.sm]};delete d.p2}Object.assign(K,d);if(!H1[K.v])K.v=0;if(!MD[K.sm])K.sm=1;T.forEach(k=>$(k).value=K[k]);view();snow()}
+T.forEach(k=>$(k).addEventListener('input',e=>kup({[k]:e.target.value})));
+$('sm').addEventListener('change',e=>kup({sm:+e.target.value}));
+$('modes').addEventListener('click',e=>{const b=e.target.closest('button');if(b){const y=$('modes').getBoundingClientRect().top;kup({sm:+b.dataset.i});scrollBy(0,$('modes').getBoundingClientRect().top-y)}});
+for(let i=0;i<2;i++)$('b'+i).addEventListener('click',()=>{kup({v:i});scrollTo(0,0)});
+$('tabs').addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){kup({v:1-K.v});$('b'+K.v).focus()}});
+$('sy').addEventListener('click',async()=>{let t='Скопировано';try{await navigator.clipboard.writeText(sx)}catch{t='Не удалось скопировать'}$('sy').textContent=t;setTimeout(()=>$('sy').textContent='Скопировать расчёт',1800)});
+kstart();
 const tg=window.Telegram?.WebApp;
 if(tg&&tg.platform!=='unknown'){
   const th=()=>{document.documentElement.dataset.theme=tg.colorScheme;try{tg.setHeaderColor(tg.colorScheme==='dark'?'#a82a16':'#c42f17')}catch{}};
