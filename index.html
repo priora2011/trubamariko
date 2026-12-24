@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<title>Калькуляторы отопления</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17110f);--ink:light-dark(#1c1412,#f5ece8);--dim:light-dark(#665853,#b8a69f);--line:light-dark(#ddd2cd,#43342e);--field:light-dark(#f7f1ee,#261c18);--hot:light-dark(#c42f17,#a82a16);--hott:light-dark(#b32a14,#ff9279);--cold:light-dark(#1b57b8,#8db8ff);--g:#b7e1cd;--y:#fce8b2;--r:#f4c7c3;--on:#1c1412}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Onest,system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+.band{padding:24px max(16px,calc((100vw - 1100px)/2))}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--cold);outline-offset:2px}
+h2{font-size:22px;line-height:1.2;margin:0}p{margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+[hidden]{display:none!important}
+</style></head><body>
+<style>
+header{background:var(--hot);color:#fff}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.05;font-weight:800;margin:0}#mat{margin-top:16px}
+#tabs{display:flex;gap:6px;margin:0 0 18px;border-bottom:1.5px solid #ffffff70}
+#tabs button{min-height:46px;padding:0 clamp(8px,2.6vw,18px);border:0;border-bottom:4px solid transparent;margin-bottom:-1.5px;background:none;color:#fff;font-weight:500;font-size:16px;cursor:pointer}
+#tabs button[aria-selected=true]{border-color:#fff;font-weight:800}
+#mat{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+#mat button{min-height:48px;padding:6px 10px;border:1.5px solid #ffffff90;border-radius:8px;background:none;color:#fff;font-weight:500;cursor:pointer;line-height:1.2}
+#mat button[aria-pressed=true]{background:#fff;color:#8f2110;border-color:#fff;font-weight:700}
+header :focus-visible{outline-color:#fff}
+</style>
+<header class="band"><div id="tabs" role="tablist" aria-label="Калькулятор"><button type="button" role="tab" id="b0" aria-controls="v0">Трубы</button><button type="button" role="tab" id="b1" aria-controls="v1">Смешивание</button><button type="button" role="tab" id="b2" aria-controls="v2">Радиаторы</button></div><h1 id="h">Расчёт трубы отопления</h1><div id="mat" role="group" aria-label="Вид трубы"></div></header>
+<style>
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:24px}
+form{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-content:start}
+label,fieldset{display:block;font-size:14px;font-weight:500}
+.w{grid-column:1/-1}
+input:not([type=radio]),select{display:block;width:100%;height:50px;margin-top:4px;padding:0 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--field);font-size:20px;font-weight:700}
+#t1{color:var(--hott)}#t2{color:var(--cold)}
+small{font-size:13px;font-weight:400;color:var(--dim)}
+fieldset{border:0;margin:0;padding:0}legend{padding:0;margin-bottom:4px}
+fieldset div{display:flex;flex-wrap:wrap;gap:0 18px}
+fieldset label{display:flex;align-items:center;gap:8px;min-height:44px;font-size:15px;cursor:pointer}
+input[type=radio]{width:20px;height:20px;accent-color:var(--hot)}
+.res{border-radius:12px;padding:20px;background:var(--g);color:var(--on);display:grid;gap:14px;align-content:space-between}
+.res.y{background:var(--y)}.res.r{background:var(--r)}
+.hd{display:grid;grid-template-columns:1fr 110px;gap:12px;align-items:center}
+.ver{font-size:18px;font-weight:700;line-height:1.25}
+.tot{font-size:clamp(40px,8vw,56px);font-weight:800;line-height:1.05;margin-top:8px}
+dl{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0;border-top:1.5px solid #1c141440;padding-top:12px}
+dt{font-size:13px}dd{margin:0;font-weight:700;font-size:20px;line-height:1.2}dd span{font-size:13px;font-weight:400;display:block}
+#warn{font-weight:500}#warn:empty{display:none}
+.res button{min-height:44px;border:1.5px solid var(--on);border-radius:8px;background:none;font-weight:700;cursor:pointer;padding:0 14px}
+.act{display:flex;flex-wrap:wrap;gap:8px}.res :focus-visible{outline-color:#1c1412}
+.res #pick{background:var(--on);color:#fff}
+.res.n{background:var(--field);color:var(--ink);border:1.5px solid var(--line)}
+.res.n button{border-color:var(--ink)}.res.n :focus-visible{outline-color:var(--cold)}
+</style>
+<main><div id="v0" role="tabpanel" aria-labelledby="b0"><section class="band two">
+<form id="f" onsubmit="return false">
+<label class="w" for="q">Мощность, Вт<input id="q" inputmode="decimal" autocomplete="off"></label>
+<label for="t1">Подача Т1, °C<input id="t1" inputmode="decimal" autocomplete="off"></label>
+<label for="t2">Обратка Т2, °C<input id="t2" inputmode="decimal" autocomplete="off"></label>
+<label for="len">Длина, м<input id="len" inputmode="decimal" autocomplete="off"></label>
+<label for="d">Диаметр × стенка, мм<select id="d"></select></label>
+<small class="w">Для подачи и обратки вместе введите их суммарную длину.</small>
+<fieldset class="w"><legend>Подбирать диаметр для сети</legend><div>
+<label for="n1"><input type="radio" name="n" id="n1" value="200">внутренней, до 200 Па/м</label>
+<label for="n2"><input type="radio" name="n" id="n2" value="400">наружной, до 400 Па/м</label></div></fieldset>
+</form>
+<div class="res" id="res"><div class="hd"><div aria-live="polite"><p class="ver" id="ver"></p><p class="tot" id="tot"></p><p id="sub"></p></div><svg id="ring" viewBox="0 0 110 110" aria-hidden="true"></svg></div>
+<dl><div><dt>Скорость</dt><dd id="o1"></dd></div><div><dt>Потери</dt><dd id="o2"></dd></div><div><dt>Расход</dt><dd id="o3"></dd></div></dl>
+<p id="warn"></p><div class="act"><button id="pick" type="button"></button><button id="copy" type="button">Скопировать расчёт</button></div></div>
+</section>
+<style>
+#all{border-top:1px solid var(--line)}
+#rows{margin-top:14px}
+.row{display:grid;grid-template-columns:48px 92px 1fr 84px 92px;gap:12px;align-items:center;width:100%;min-height:56px;padding:4px 8px;border:0;border-top:1px solid var(--line);background:none;text-align:left;cursor:pointer}
+.row[aria-pressed=true]{background:var(--field);box-shadow:inset 0 0 0 2px var(--ink);border-radius:8px}
+.row b{display:block}.row svg{width:44px;height:44px;display:block}
+.row small{display:block;line-height:1.2}
+.bar{position:relative;height:28px;background:linear-gradient(var(--dim),var(--dim)) 33.33% 0/1px 100% no-repeat,linear-gradient(var(--dim),var(--dim)) 66.67% 0/1px 100% no-repeat}
+.bar i{display:block;height:100%;border-radius:0 4px 4px 0;background:var(--g)}.bar i.y{background:var(--y)}.bar i.r{background:var(--r)}
+:root:not([data-theme=dark]) .bar i{filter:saturate(1.8) brightness(.93)}
+.num{text-align:right}
+@media(max-width:600px){.row{grid-template-columns:40px 70px 1fr 78px;gap:8px;padding:4px}.row .sp{display:none}.row svg{width:38px;height:38px}}
+details{margin-top:22px}summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}summary::before{content:"+";width:22px;font-size:22px}details[open] summary::before{content:"–"}
+#steps{border-collapse:collapse;width:100%;max-width:640px}#steps td{padding:7px 8px 7px 0;border-top:1px solid var(--line)}#steps td+td{text-align:right;font-weight:700;white-space:nowrap}
+#loc{margin-top:14px;padding-top:16px;border-top:1px solid var(--line);font-weight:500}
+#note{margin-top:14px;max-width:68ch;font-size:15px}
+</style>
+<section class="band" id="all"><h2>Все диаметры при этой мощности</h2><p><small>Полоса показывает потери в Па/м, риски стоят на 200 и 400. Нажмите на строку, чтобы выбрать диаметр.</small></p><div id="rows"></div>
+<details id="det"><summary>Ход расчёта</summary><table id="steps"></table>
+<p id="note">Формулы те же, что в исходной таблице. Плотность воды 977 кг/м³ и вязкость 0,411·10⁻⁶ м²/с постоянны: это вода около 70 °C. При более холодном теплоносителе (тёплый пол, антифриз) настоящие потери выше.</p></details>
+<p id="loc">В расчётах не учтены местные сопротивления на кранах, фильтрах и поворотах. Их необходимо прибавить к этим расчётам.</p>
+</section></div>
+<style>
+#pic{width:100%;max-width:420px;height:auto;display:block;margin:auto}#pic text{font:700 17px Onest,system-ui,sans-serif;fill:var(--ink)}#pic .s{font-weight:400;font-size:14px}
+.h1{color:var(--hott)}.h2{color:var(--cold)}
+.note{grid-column:1/-1;font-size:15px;max-width:70ch}
+.cmp{display:grid;gap:10px}.cmp p{font-size:14px;margin-bottom:3px}.cmp i{display:block;height:24px;border-radius:0 4px 4px 0;background:var(--dim)}.cmp i+i,.cmp #rb{background:var(--hot)}
+</style>
+<div id="v1" role="tabpanel" aria-labelledby="b1"><section class="band two">
+<form id="fm" onsubmit="return false">
+<label for="a1">Подача Т1, °C<input class="h1" id="a1" inputmode="decimal" autocomplete="off"></label>
+<label for="f1">Расход F1, <span class="un"></span><input id="f1" inputmode="decimal" autocomplete="off"></label>
+<label for="a2">Обратка Т2, °C<input class="h2" id="a2" inputmode="decimal" autocomplete="off"></label>
+<label for="f2">Подмес F2, <span class="un"></span><input id="f2" inputmode="decimal" autocomplete="off"></label>
+<fieldset class="w"><legend>Единицы расхода</legend><div>
+<label for="u1"><input type="radio" name="u" id="u1">л/ч</label><label for="u2"><input type="radio" name="u" id="u2">м³/ч</label></div></fieldset>
+<small class="w">При смене единиц введённые расходы пересчитываются.</small>
+</form>
+<div class="res n"><div aria-live="polite"><p class="ver" id="mv"></p><p class="tot" id="mt"></p><p id="ms"></p></div>
+<svg id="pic" viewBox="0 0 360 190" role="img" aria-label="Схема смешивания двух потоков"></svg>
+<div class="act"><button id="mc" type="button">Скопировать расчёт</button></div></div>
+<p class="note">Т mix = (Т1 × F1 + Т2 × F2) / (F1 + F2). Подходит для тройника, трёхходового клапана и гидрострелки.</p>
+</section></div>
+<div id="v2" role="tabpanel" aria-labelledby="b2"><section class="band two">
+<form id="fr" onsubmit="return false">
+<label class="w" for="rq">Мощность по паспорту, Вт<input id="rq" inputmode="decimal" autocomplete="off"></label>
+<fieldset class="w"><legend>В паспорте она указана при</legend><div>
+<label for="k1"><input type="radio" name="k" id="k1">Δt 70 °C</label><label for="k2"><input type="radio" name="k" id="k2">Δt 50 °C</label></div></fieldset>
+<label for="r1">Подача Т1, °C<input class="h1" id="r1" inputmode="decimal" autocomplete="off"></label>
+<label for="r2">Обратка Т2, °C<input class="h2" id="r2" inputmode="decimal" autocomplete="off"></label>
+<label class="w" for="rt">Воздух в комнате, °C<input id="rt" inputmode="decimal" autocomplete="off"></label>
+</form>
+<div class="res n"><div aria-live="polite"><p class="ver" id="rv"></p><p class="tot" id="ro"></p><p id="rs"></p></div>
+<div class="cmp" id="cmp"><div><p>По паспорту</p><i id="ra"></i></div><div><p>В вашей системе</p><i id="rb"></i></div></div>
+<p id="rw"></p><div class="act"><button id="rc" type="button">Скопировать расчёт</button></div></div>
+<p class="note">Δt = (Т1 + Т2) / 2 − температура в комнате. Паспортная мощность умножается на коэффициент для этой Δt. Проверьте в паспорте, при какой Δt она указана: чаще всего это 70 или 50 °C (режим 75/65/20).</p>
+</section></div></main>
+<script>{
+const M=[
+['Сшитый полиэтилен',{16:2.2,20:2.8,25:3.5,32:4.4,40:5.5,50:6.9,63:8.9,75:10.3,90:12.3,110:15.1}],
+['Нержавейка',{12:.8,15:1,18:1,22:1.2,28:1.2,35:1.5,42:1.5,54:1.5,76.1:2,88.9:2,108:2}],
+['Полипропилен, арм. алюминием',{20:3.4,25:4.2,32:5.4,40:6.7,50:8.3,63:10.5,75:12.5,90:15}],
+['Теплотрасса, 6&nbsp;бар',{16:2,20:2,25:2.3,32:2.9,40:3.7,50:4.6,63:5.8,75:6.8,90:8.2,110:10,125:11.4}]];
+const $=i=>document.getElementById(i),F=['q','t1','t2','len'];
+const num=s=>{s=String(s).replace(/[\s\u00a0]/g,'').replace(',','.');return s===''?NaN:Number(s)};
+const f=(x,k=0)=>x.toLocaleString('ru-RU',{minimumFractionDigits:k,maximumFractionDigits:k});
+const nm=x=>String(x).replace('.',',');
+const ds=m=>Object.keys(M[m][1]).map(Number).sort((a,b)=>a-b);
+let S={m:0,q:'100000',t1:'80',t2:'60',len:'30',d:50,n:200};
+function calc(q,t1,t2,len,d,s){
+  const G=q/1000*.86/(t1-t2)*1000, D=(d-2*s)/1000, v=G/3600/977*4/(D*D*3.1416),
+  Re=v*D/0.000000411, P=0.000007/D+68/Re, lam=.11*P**.25, J=lam/D*(977*v*v/2);
+  return{G,D,v,Re,lam,J,H:J/9806*len};
+}
+const cls=J=>J<=200?'g':J<=400?'y':'r';
+const ring=(d,s,k)=>{const r=d*k/2,w=s*k,c=k>.6?55:22;return `<circle cx="${c}" cy="${c}" r="${r-w}" fill="#6fa3e8"/><circle cx="${c}" cy="${c}" r="${r-w/2}" fill="none" stroke="#5b4640" stroke-width="${w}"/>`};
+function err(){
+  const v=F.map(k=>num(S[k]));
+  if(!(v[0]>0))return'Введите мощность больше нуля';
+  if(!isFinite(v[1])||!isFinite(v[2]))return'Введите обе температуры';
+  if(v[1]<=v[2])return'Т1 должна быть больше Т2';
+  if(!(v[3]>0))return'Введите длину больше нуля';
+}
+let best=null,txt='';
+function draw(){
+  $('mat').innerHTML=M.map((x,i)=>`<button type="button" id="m${i}" data-m="${i}" aria-pressed="${i===S.m}">${x[0]}</button>`).join('');
+  const W=M[S.m][1],L=ds(S.m),e=err(),a=F.map(k=>num(S[k]));
+  $('d').innerHTML=L.map(d=>`<option value="${d}">${nm(d)} × ${nm(W[d])}</option>`).join('');$('d').value=S.d;
+  $('n1').checked=S.n===200;$('n2').checked=S.n===400;
+  $('ring').innerHTML=ring(S.d,W[S.d],104/S.d);
+  $('all').hidden=!!e;$('copy').hidden=!!e;
+  if(e){$('res').className='res y';$('ver').textContent=e;for(const i of['tot','sub','warn'])$(i).textContent='';for(const i of['o1','o2','o3'])$(i).textContent='–';$('pick').hidden=true;return}
+  const R=L.map(d=>({d,s:W[d],...calc(...a,d,W[d])})),c=R.find(r=>r.d===S.d);
+  best=R.find(r=>r.J<=S.n);
+  $('res').className='res '+cls(c.J);
+  $('ver').textContent={g:'Подходит для внутренних сетей',y:'Подходит только для наружных сетей',r:'Слишком высокие потери давления'}[cls(c.J)];
+  $('tot').textContent=f(c.H,2);
+  $('sub').textContent=`м вод. ст. на ${nm(S.len.trim())} м, или ${f(c.H*9.806,1)} кПа`;
+  $('o1').innerHTML=f(c.v,2)+'<span>м/с</span>';$('o2').innerHTML=f(c.J)+'<span>Па/м</span>';$('o3').innerHTML=f(c.G)+'<span>кг/ч</span>';
+  $('warn').textContent=c.v<.2?'Скорость ниже 0,2 м/с: на горизонтальных участках может скапливаться воздух.':best?'':`Ни один диаметр этой трубы не даёт потерь до ${S.n} Па/м.`;
+  $('pick').hidden=!best||best.d===S.d;if(best)$('pick').textContent=`Взять ${nm(best.d)} × ${nm(best.s)}`;
+  $('rows').innerHTML=R.map(r=>`<button type="button" class="row" id="r${nm(r.d)}" data-d="${r.d}" aria-pressed="${r.d===S.d}"><svg viewBox="0 0 44 44" aria-hidden="true">${ring(r.d,r.s,.34)}</svg><span><b>${nm(r.d)} × ${nm(r.s)}</b>${r===best?'<small>подходит</small>':''}</span><span class="bar"><i class="${cls(r.J)}" style="width:${Math.max(.5,Math.min(100,r.J/6))}%"></i></span><span class="num"><b>${f(r.J,r.J<10?1:0)}</b><small>Па/м</small></span><span class="num sp"><b>${f(r.v,2)}</b><small>м/с</small></span></button>`).join('');
+  $('steps').innerHTML=[['Расход, кг/ч',f(c.G,1)],['Внутренний диаметр, мм',f(c.D*1000,1)],['Скорость, м/с',f(c.v,3)],['Число Рейнольдса',f(c.Re)],['Коэффициент трения',f(c.lam,4)],['Потери давления, Па/м',f(c.J,1)],['Общие потери, м вод. ст.',f(c.H,3)]].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')+(c.Re<4000?'<tr><td colspan="2" style="text-align:left;white-space:normal;font-weight:400">Число Рейнольдса ниже 4000: для такого медленного потока формула трения неточна.</td></tr>':'');
+  txt=`${M[S.m][0].replace('&nbsp;',' ')}, труба ${nm(S.d)} × ${nm(W[S.d])} мм\nМощность ${f(a[0])} Вт, Т1/Т2 ${nm(a[1])}/${nm(a[2])} °C, длина ${nm(a[3])} м\nРасход ${f(c.G)} кг/ч\nСкорость ${f(c.v,2)} м/с\nПотери ${f(c.J)} Па/м, всего ${f(c.H,2)} м вод. ст.\n${$('ver').textContent}`;
+}
+function upd(o){Object.assign(S,o);try{localStorage.setItem('truba',JSON.stringify(S))}catch{}const id=document.activeElement?.id;draw();if(id&&document.activeElement?.id!==id)$(id)?.focus()}
+function start(d){
+  try{d=d||JSON.parse(localStorage.getItem('truba'))}catch{}
+  if(d&&M[d.m]){Object.assign(S,d);if(!M[S.m][1][S.d])S.d=ds(S.m)[0]}
+  F.forEach(k=>$(k).value=S[k]);draw();
+}
+F.forEach(k=>$(k).addEventListener('input',e=>upd({[k]:e.target.value})));
+$('d').addEventListener('change',e=>upd({d:+e.target.value}));
+for(const i of['n1','n2'])$(i).addEventListener('change',e=>upd({n:+e.target.value}));
+$('mat').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const m=+b.dataset.m,L=ds(m);upd({m,d:L.reduce((x,y)=>Math.abs(y-S.d)<Math.abs(x-S.d)?y:x)})});
+$('rows').addEventListener('click',e=>{const b=e.target.closest('button');if(b)upd({d:+b.dataset.d})});
+$('pick').addEventListener('click',()=>best&&upd({d:best.d}));
+$('copy').addEventListener('click',async()=>{let t='Скопировано';try{await navigator.clipboard.writeText(txt)}catch{t='Не удалось скопировать'}$('copy').textContent=t;setTimeout(()=>$('copy').textContent='Скопировать расчёт',1800)});
+start();
+// ---------- смешивание и радиаторы ----------
+let K={v:0,a1:'80',f1:'180',a2:'35',f2:'1320',u:0,rq:'1788',k:70,r1:'75',r2:'65',rt:'22'};
+const T=['a1','f1','a2','f2','rq','r1','r2','rt'],U=['л/ч','м³/ч'],H1=['Расчёт трубы отопления','Температура после смешивания','Мощность радиатора'];
+// коэффициенты F(Δt) для Δt от 40 до 75 °C
+const C=[.48,.5,.51,.53,.55,.56,.58,.6,.61,.63,.65,.66,.68,.7,.71,.73,.75,.77,.78,.8,.82,.84,.85,.87,.89,.91,.93,.94,.96,.98,1,1.02,1.04,1.06,1.07,1.09];
+const coef=t=>{if(t<40||t>75)return(t/70)**1.3;const i=Math.min(34,Math.floor(t-40)),x=t-40-i;return C[i]+(C[i+1]-C[i])*x};
+const g=x=>nm(+x.toFixed(3));
+let mx='',rx='';
+function mixDraw(){
+  const [t1,f1,t2,f2]=['a1','f1','a2','f2'].map(k=>num(K[k])),u=U[K.u],F=f1+f2;
+  document.querySelectorAll('.un').forEach(e=>e.textContent=u);$('u1').checked=!K.u;$('u2').checked=!!K.u;
+  const e=!isFinite(t1)||!isFinite(t2)?'Введите обе температуры':!(f1>=0&&f2>=0&&F>0)?'Введите оба расхода':'';
+  $('mc').hidden=!!e;$('pic').style.display=e?'none':'';
+  if(e){$('mv').textContent=e;$('mt').textContent=$('ms').textContent='';return}
+  const t=(t1*f1+t2*f2)/F,w=x=>x?6+26*x/F:0,p=t1===t2?.5:Math.max(0,Math.min(1,(t-t2)/(t1-t2))),mc=`color-mix(in srgb,#e0452b ${p*100}%,#3f7fe0)`;
+  $('mv').textContent='Температура смеси, Т mix';$('mt').textContent=f(t,1)+' °C';$('ms').textContent=`Общий расход ${g(F)} ${u}`;
+  const m=w(f1)+w(f2),y=62,x0=180;
+  $('pic').innerHTML=`<path d="M10 ${y}H${x0}" stroke="#e0452b" stroke-width="${w(f1)}"/><path d="M${x0} 180V${y}" stroke="#3f7fe0" stroke-width="${w(f2)}"/><path d="M${x0} ${y}H330" style="stroke:${mc}" stroke-width="${m}"/><path d="M328 ${y-m/2-8}L356 ${y}L328 ${y+m/2+8}z" style="fill:${mc}"/><circle cx="${x0}" cy="${y}" r="30" fill="#c9a24a"/><circle cx="${x0}" cy="${y}" r="15" fill="#2a201c"/><path d="M${x0} ${y}V${y-12}" stroke="#fff" stroke-width="3"/><text x="10" y="18">${g(t1)} °C</text><text class="s" x="10" y="${y+38}">F1: ${g(f1)} ${u}</text><text x="${x0+26}" y="150">${g(t2)} °C</text><text class="s" x="${x0+26}" y="171">F2: ${g(f2)} ${u}</text><text x="350" y="18" text-anchor="end">${f(t,1)} °C</text>`;
+  mx=`Смешивание\nПодача ${g(t1)} °C, ${g(f1)} ${u}\nПодмес ${g(t2)} °C, ${g(f2)} ${u}\nТ mix ${f(t,1)} °C, общий расход ${g(F)} ${u}`;
+}
+function radDraw(){
+  const [q,t1,t2,tk]=['rq','r1','r2','rt'].map(k=>num(K[k])),D=(t1+t2)/2-tk;
+  $('k1').checked=K.k===70;$('k2').checked=K.k===50;
+  const e=!(q>0)?'Введите мощность больше нуля':!isFinite(D)?'Введите все температуры':t2>t1?'Т1 должна быть не меньше Т2':D<=0?'Радиатор должен быть теплее комнаты':'';
+  $('rc').hidden=$('cmp').hidden=!!e;
+  if(e){$('rv').textContent=e;$('ro').textContent=$('rs').textContent=$('rw').textContent='';return}
+  const c=coef(D)/coef(K.k),Q=q*c,mxq=Math.max(q,Q);
+  $('rv').textContent='Реальная мощность радиатора';$('ro').textContent=f(Q)+' Вт';
+  $('rs').textContent=`Δt ${g(D)} °C, коэффициент ${f(c,2)}`;
+  $('ra').style.width=q/mxq*100+'%';$('rb').style.width=Q/mxq*100+'%';
+  $('rw').textContent=D<40||D>75?'Такой Δt нет в таблице (40–75 °C), коэффициент посчитан по формуле (Δt / 70)^1,3.':'';
+  rx=`Радиатор\nПо паспорту ${f(q)} Вт при Δt ${K.k} °C\nТ1/Т2/комната ${g(t1)}/${g(t2)}/${g(tk)} °C, Δt ${g(D)} °C\nКоэффициент ${f(c,2)}\nРеальная мощность ${f(Q)} Вт`;
+}
+function view(){for(let i=0;i<3;i++){$('v'+i).hidden=i!==K.v;$('b'+i).setAttribute('aria-selected',i===K.v);$('b'+i).tabIndex=i===K.v?0:-1}$('mat').hidden=K.v!==0;$('h').textContent=H1[K.v]}
+function kup(o){Object.assign(K,o);try{localStorage.setItem('kalk',JSON.stringify(K))}catch{}view();mixDraw();radDraw()}
+function kstart(d){try{d=d||JSON.parse(localStorage.getItem('kalk'))}catch{}Object.assign(K,d);if(!H1[K.v])K.v=0;T.forEach(k=>$(k).value=K[k]);view();mixDraw();radDraw()}
+T.forEach(k=>$(k).addEventListener('input',e=>kup({[k]:e.target.value})));
+for(let i=0;i<3;i++)$('b'+i).addEventListener('click',()=>kup({v:i}));
+$('tabs').addEventListener('keydown',e=>{const s=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?2:0;if(s){kup({v:(K.v+s)%3});$('b'+K.v).focus()}});
+const unit=u=>{if(u===K.u)return;const o={u};for(const k of['f1','f2']){const x=num(K[k]);if(isFinite(x)){o[k]=nm(+(u?x/1000:x*1000).toFixed(6));$(k).value=o[k]}}kup(o)};
+$('u1').addEventListener('change',()=>unit(0));$('u2').addEventListener('change',()=>unit(1));
+$('k1').addEventListener('change',()=>kup({k:70}));$('k2').addEventListener('change',()=>kup({k:50}));
+const cp=(i,t)=>$(i).addEventListener('click',async()=>{let m='Скопировано';try{await navigator.clipboard.writeText(t())}catch{m='Не удалось скопировать'}$(i).textContent=m;setTimeout(()=>$(i).textContent='Скопировать расчёт',1800)});
+cp('mc',()=>mx);cp('rc',()=>rx);
+kstart();
+const tg=window.Telegram?.WebApp;
+if(tg&&tg.platform!=='unknown'){
+  const th=()=>{document.documentElement.dataset.theme=tg.colorScheme;try{tg.setHeaderColor(tg.colorScheme==='dark'?'#a82a16':'#c42f17')}catch{}};
+  th();tg.onEvent('themeChanged',th);tg.ready();tg.expand();
+}
+}</script></body></html>
